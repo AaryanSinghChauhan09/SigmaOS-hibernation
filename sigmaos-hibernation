@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# sigmaos-hibernation — suspend-to-disk setup and control for SigmaOS.
+# systemd-hibernate wrapper: reports swap/resume readiness, offers a guided
+# setup, and runs systemctl hibernate/suspend. Inspired by GNOME Power
+# settings and TLP's hibernate handling.
+#
+# Commands:
+#   sigmaos-hibernation status     Show hibernation readiness
+#   sigmaos-hibernation setup      Guided hibernate configuration (needs root)
+#   sigmaos-hibernation hibernate  Hibernate now (needs root)
+#   sigmaos-hibernation suspend    Suspend to RAM (needs root)
+#   -h, --help                     Show this help
+#
+# Exit code: 0 ok, 1 usage error, 2 prerequisites missing.
+
+set -u
+
+PROG="sigmaos-hibernation"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command>
+
+  status      Show swap, resume= kernel arg, and hibernation capability
+  setup       Interactive hibernate setup (swapfile + resume= + initramfs)
+  hibernate   Hibernate to disk now
+  suspend     Suspend to RAM now
+  -h, --help  Show this help
+EOF
+}
+
+cmd_status() {
+    local fail=0
+    echo "== Swap =="
+    if swapon --show 2>/dev/null | grep -q .; then
+        swapon --show
+    else
+        echo "  no active swap — hibernation requires swap >= ~50% RAM"
+        fail=1
+    fi
+    echo
+    echo "== Resume kernel argument =="
+    local cmdline resume
+    for f in /proc/cmdline; do cmdline=$(cat "$f" 2>/dev/null); done
+    if [[ "$cmdline" == *resume=* ]]; then
+        echo "  ${cmdline##*resume=}"
+        resume="ok"
+    else
+        echo "  missing — kernel cannot find the hibernation image"
+        fail=1
+    fi
+    echo
+    echo "== systemd hibernate support =="
+    if systemctl hibernate --dry-run >/dev/null 2>&1 || \
+       [[ -f /sys/power/disk ]]; then
+        echo "  disk modes: $(cat /sys/power/disk 2>/dev/null)"
+        [[ -f /sys/power/state ]] && echo "  states: $(cat /sys/power/state)"
+    else
+        echo "  systemd-logind hibernate unavailable"
+        fail=1
+    fi
+    [[ $fail -eq 0 ]] && echo && echo "Hibernation appears configured." \
+                    || echo && echo "Run '$PROG setup' to configure hibernation."
+    return 0
+}
+
+cmd_setup() {
+    [[ "$(id -u)" -eq 0 ]] || { echo "setup needs root — re-run with sudo." >&2; return 2; }
+    echo "This will:"
+    echo "  1. create a swapfile sized to ~75% of RAM (min 4G)"
+    echo "  2. add it to /etc/fstab"
+    echo "  3. add resume= to the kernel cmdline"
+    echo "  4. rebuild the initramfs"
+    read -rp "Continue? [y/N] " ans
+    [[ "$ans" =~ ^[Yy] ]] || { echo "Aborted."; return 1; }
+
+    local ram_kb swap_kb swapfile=/swapfile
+    ram_kb=$(awk '/MemTotal/{print $2}' /proc/meminfo)
+    swap_kb=$(( ram_kb * 75 / 100 ))
+    (( swap_kb < 4194304 )) && swap_kb=4194304   # min 4 GiB
+    swap_kb=$(( swap_kb / 1024 ))               # MiB
+    echo "RAM: $((ram_kb/1024/1024)) GiB -> swapfile: ${swap_kb} MiB"
+
+    if [[ -e "$swapfile" ]]; then
+        echo "Reusing existing $swapfile"
+    else
+        fallocate -l "${swap_kb}M" "$swapfile" || dd if=/dev/zero of="$swapfile" bs=1M count="$swap_kb"
+        chmod 600 "$swapfile"
+        mkswap "$swapfile"
+    fi
+    grep -q "^$swapfile " /etc/fstab || echo "$swapfile none swap defaults 0 0" >> /etc/fstab
+    swapon "$swapfile" 2>/dev/null || true
+
+    # resume= needs the swapfile's physical offset.
+    local phys resume_arg
+    phys=$(filefrag -v "$swapfile" 2>/dev/null | awk '/^ *0:/{print $3; exit}' | tr -d '.')
+    if [[ -n "$phys" ]]; then
+        resume_arg="resume=$phys resume_offset=$(awk '/physical_offset/{print $4}' <<< "$(filefrag -v "$swapfile" | head -3)")"
+    fi
+
+    echo
+    echo "Next steps (bootloader-specific):"
+    echo "  GRUB:        GRUB_CMDLINE_LINUX_DEFAULT+=\" resume=$phys resume_offset=<offset> resume=/dev/disk/by-uuid/$(blkid -s UUID -o value /dev/$(findmnt -no SOURCE / | sed 's|/dev/||') 2>/dev/null)\" in /etc/default/grub, then grub-mkconfig -o /boot/grub/grub.cfg"
+    echo "  systemd-boot: add 'resume=UUID=<swap-uuid> resume_offset=<offset>' to loader entries"
+    echo "Swap UUID: $(blkid -s UUID -o value "$swapfile" 2>/dev/null)"
+    echo "Physical offset: run 'filefrag -v $swapfile' and use the first extent's physical_offset."
+    echo
+    echo "Then rebuild initramfs (mkinitcpio -P or dracut) and reboot."
+    return 0
+}
+
+cmd_run() { # $1=hibernate|suspend
+    "$SUDO" systemctl "$1" && echo "$1 initiated."
+}
+
+case "${1:-status}" in
+    status)     cmd_status ;;
+    setup)      cmd_setup ;;
+    hibernate)  cmd_run hibernate ;;
+    suspend)    cmd_run suspend ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac

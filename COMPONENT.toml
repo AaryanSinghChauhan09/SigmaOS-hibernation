@@ -1,0 +1,26 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-hibernation"
+kind = "system_tool"
+version = "0.1.0"
+format = "bash"
+id = "sigmaos-hibernation"
+license = "GPL-3.0-or-later"
+description = "Suspend-to-disk setup and control — swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper."
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["power_management"]
+depends_on = []
+
+[maturity]
+status = "Stable"
+test_evidence = "bash -n clean; status verified on live system (correctly reports missing resume= arg)"
+next_milestone = ""

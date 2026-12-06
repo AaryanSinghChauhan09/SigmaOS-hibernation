@@ -1,0 +1,25 @@
+# AGENTS — SigmaOS-hibernation
+
+SigmaOS component: **SigmaOS-hibernation**.
+
+Automated agents working on this component must:
+- Maintain bash compatibility (POSIX sh where possible).
+- Keep all code and documentation SigmaOS-native.
+- Follow SOLID, DRY, KISS, YAGNI principles.
+- Run `bash -n sigmaos-hibernation` to verify syntax before committing.
+- Keep `COMPONENT.toml`, `README.md` (`## See Also`), and `tools-sigmaos.sh` up to date.
+
+## Build & Test
+
+```sh
+bash -n sigmaos-hibernation
+./sigmaos-hibernation --help
+```
+
+## Rules
+
+- GPL-3.0-or-later license.
+- No hardcoded secrets — env vars or secret manager only.
+- Fail-fast errors; secure defaults. Mutating commands require explicit
+  user confirmation or sudo and never bypass safety checks.
+- Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
