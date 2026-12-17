@@ -23,3 +23,7 @@ bash -n sigmaos-hibernation
 - Fail-fast errors; secure defaults. Mutating commands require explicit
   user confirmation or sudo and never bypass safety checks.
 - Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-hibernation-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
