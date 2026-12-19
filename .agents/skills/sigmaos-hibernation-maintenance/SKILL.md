@@ -1,6 +1,6 @@
 ---
 name: sigmaos-hibernation-maintenance
-description: Maintain SigmaOS-hibernation (sigmaos): Suspend-to-disk setup and control — swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper.
+description: "Maintain SigmaOS-hibernation (sigmaos): Suspend-to-disk setup and control — swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper."
 ---
 
 # SigmaOS-hibernation Maintenance & Parity Skill
