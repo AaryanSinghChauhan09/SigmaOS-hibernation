@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-hibernation
 - **Description:** Suspend-to-disk setup and control — swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper.
-- **Implementation:** Rust crate — 1 source file(s), ~50 LOC
+- **Implementation:** Rust crate — 1 source file(s), ~50 LOC + shell tool(s): `sigmaos-hibernation`
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs: sync AGENTS.md skills and add missing wiki Home.md (2026-12-20)
