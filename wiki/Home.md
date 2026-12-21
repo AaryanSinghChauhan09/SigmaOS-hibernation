@@ -4,7 +4,7 @@ Suspend-to-disk setup and control — swap/resume readiness, guided hibernate se
 
 ## Overview
 
-`SigmaOS-hibernation` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-hibernation` — Suspend-to-disk setup and control — swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
