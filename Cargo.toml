@@ -3,7 +3,7 @@ name = "sigmaos-hibernation"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: SigmaOS-hibernation"
+description = "Suspend-to-disk setup and control â swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper."
 [[bin]]
 name = "sigmaos-hibernation"
 path = "src/main.rs"
