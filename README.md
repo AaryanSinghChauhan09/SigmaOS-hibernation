@@ -2,8 +2,8 @@
 
 - **Description:** Suspend-to-disk setup and control — swap/resume readiness, guided hibernate setup, systemctl hibernate/suspend wrapper.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-hibernation`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-hibernation`
 - **Tests:** `tests/` present
 - **Provides:** `power_management`
 
@@ -26,10 +26,6 @@ bash -n clean; status verified on live system (correctly reports missing resume=
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-hibernation --help
 ```
 
@@ -41,7 +37,8 @@ bash -n clean; status verified on live system (correctly reports missing resume=
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-hibernation
+./sigmaos-hibernation
 ```
 
 ## Agent notes
