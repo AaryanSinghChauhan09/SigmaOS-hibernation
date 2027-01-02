@@ -1,6 +1,7 @@
 ## SigmaOS-hibernation
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-hibernation — Development Plan
 - [hibernation_Wiki](hibernation_Wiki.md) — SigmaOS-hibernation Component Wiki
 
 ## Fleet
